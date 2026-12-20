@@ -45,4 +45,4 @@ Die Standardfragen stehen in `data.js` und können dort direkt bearbeitet werden
 4. Nach 1–2 Minuten ist die Seite erreichbar unter
    `https://DEIN-BENUTZERNAME.github.io/Vertretungsstunden/`
 
-Die Flaggenbilder werden von flagcdn.com geladen – dafür braucht der Rechner Internet.
+Die Flaggenbilder liegen lokal im Ordner `flags/` (Quelle: flag-icons, MIT-Lizenz) – es werden keine Daten an fremde Server übertragen.

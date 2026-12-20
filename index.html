@@ -73,6 +73,7 @@
   .hint{color:var(--muted);font-size:.85rem;margin-top:18px}
   .media{margin:12px auto 0;max-width:560px}
   .media .video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}
+  .yt-gate{position:absolute;inset:0;width:100%;height:100%;border:0;background:#111;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;font:inherit;text-align:center}.yt-gate b{font-size:1.15em}.yt-gate small{opacity:.85;max-width:34em;line-height:1.4}.yt-gate:hover b,.yt-gate:focus-visible b{text-decoration:underline}
   .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .media a{display:inline-block;margin-top:8px;font-size:.8em;color:var(--accent)}
   /* Bildschirmtastatur */
@@ -267,7 +268,7 @@ const CATS = {
   allgemein:    { name: "Allgemeinwissen", icon: "🧠", editable: true,
                   format: "Frage;Antwort — z. B. <code>Hauptstadt von Polen?;Warschau</code><br>Optional als 3. Spalte ein Link (z. B. YouTube), der nach der Lösung gezeigt wird: <code>Frage;Antwort;https://…</code>" },
   flaggen:      { name: "Flaggen", icon: "🚩", editable: true,
-                  format: "Ländercode;Ländername — z. B. <code>de;Deutschland</code> (zweistelliger ISO-Code, Flaggen kommen von flagcdn.com)" },
+                  format: "Ländercode;Ländername — z. B. <code>de;Deutschland</code> (zweistelliger ISO-Code, Flaggen liegen lokal im Ordner flags/)" },
   englisch:     { name: "Englisch-Vokabeln", icon: "EN", txt: true, lang: "Englisch", editable: true,
                   format: "Deutsch;Englisch — z. B. <code>Hund;dog</code>" },
   franzoesisch: { name: "Französisch-Vokabeln", icon: "FR", txt: true, lang: "Französisch", editable: true,
@@ -546,7 +547,8 @@ function exitFullscreen(){
   }catch(e){}
 }
 
-/* ================= Medien (YouTube-Einbettung) ================= */
+/* ================= Medien (YouTube-Einbettung, Zwei-Klick-Lösung) ================= */
+function ytLoad(btn){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+btn.dataset.yt+'?autoplay=1';f.title=btn.dataset.title||'Video';f.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';btn.replaceWith(f);}document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.yt-gate');if(b)ytLoad(b);});
 function youtubeId(url){
   const m = String(url).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
   return m ? m[1] : null;
@@ -557,11 +559,10 @@ function renderMedia(q, box){
   const id = youtubeId(q.media);
   if(id){
     const v = document.createElement("div"); v.className = "video";
-    const f = document.createElement("iframe");
-    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0";
-    f.title = q.mediaTitle || "Video";
-    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-    f.allowFullscreen = true;
+    const f = document.createElement("button");
+    f.type = "button"; f.className = "yt-gate";
+    f.dataset.yt = id; f.dataset.title = q.mediaTitle || "Video";
+    f.innerHTML = "<b>▶ Video laden</b><small>Erst beim Klick wird das Video von YouTube (Google) geladen. Dabei werden Daten wie deine IP-Adresse an Google übertragen.</small>";
     v.appendChild(f); wrap.appendChild(v);
   }
   const a = document.createElement("a");
@@ -655,7 +656,7 @@ function nextQuestion(){
   else p.textContent = q.prompt;
   show(p, !!(q.word || q.prompt));
   const img = $("qFlag");
-  if(q.flag){ img.src = `https://flagcdn.com/w640/${encodeURIComponent(q.flag)}.png`; show(img, true); }
+  if(q.flag){ img.src = `flags/${encodeURIComponent(q.flag)}.svg`; show(img, true); }
   else { img.removeAttribute("src"); show(img, false); }
   $("answerInput").value = "";
   $("answerInput").inputMode = q.math ? "numeric" : "text";
